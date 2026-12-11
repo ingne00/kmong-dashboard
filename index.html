@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>니그스 크몽 운영 대시보드</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='20' rx='4' fill='%2300b894'/%3E%3Crect x='12' y='14' width='8' height='3' rx='1.5' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f6f6f4;--surface:#ffffff;--ink:#191919;--ink2:#666666;--ink3:#8a8a8a;--line:#e6e6e3;--grid:#efefec;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#008a17;--warn:#b26b00;--bad:#c62828;--accent:#257de0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--ink3:#7a7a7a;--line:#2c2c2c;--grid:#242424;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--good:#0aac23;--warn:#d28e05;--bad:#eb6263;--accent:#338ced}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--ink3:#7a7a7a;--line:#2c2c2c;--grid:#242424;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--good:#0aac23;--warn:#d28e05;--bad:#eb6263;--accent:#338ced}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.meta{color:var(--ink2);font-size:13px}
+.tbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.kpi .lab{font-size:13px;color:var(--ink2)}
+.kpi .val{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:15px;font-weight:600;color:var(--ink2);margin-left:2px}
+.kpi .sub{font-size:12.5px;color:var(--ink2);margin-top:2px}
+h2{font-size:17px;font-weight:800;margin-bottom:4px;letter-spacing:-.3px}
+.desc{font-size:13px;color:var(--ink2);margin-bottom:12px}
+section{margin-top:14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:2}
+.tip b{display:block;margin-bottom:2px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+.tip .r span:first-child i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{font-size:12.5px;color:var(--ink2);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td.name a{color:var(--ink);text-decoration:none}td.name a:hover{text-decoration:underline}
+#products th:nth-child(2),#products td.name{text-align:left}#products td:first-child{color:var(--ink2);width:28px}
+.bar{height:6px;border-radius:3px;background:var(--s1);margin-top:5px;min-width:2px}
+.two{grid-template-columns:1fr 1fr}
+.pill{display:inline-block;font-size:12px;border-radius:20px;padding:1px 8px;border:1px solid var(--line);color:var(--ink2)}
+.up{color:var(--good);font-weight:700}.none{color:var(--ink3)}
+.note{font-size:13px;color:var(--ink2);margin-top:10px}
+.scroll{overflow-x:auto}
+details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
+.kpi .spark{display:block;width:100%;height:30px;margin-top:8px}
+.delta{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 8px;margin-left:6px;vertical-align:4px}
+.delta.up{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.delta.down{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.delta.flat{background:var(--grid);color:var(--ink2)}
+.ins{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ins li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.ins li b.ic{flex:none;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--grid)}
+.fn{display:flex;flex-direction:column;gap:10px}
+.fn .st{display:grid;grid-template-columns:96px 1fr 64px;gap:10px;align-items:center;font-size:13.5px}
+.fn .tr{height:26px;background:var(--grid);border-radius:7px;overflow:hidden}
+.fn .fl{height:100%;border-radius:7px;min-width:4px}
+.fn .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.fn .cv{grid-column:2/4;font-size:12px;color:var(--ink2);margin-top:-6px}
+.chip{display:inline-block;min-width:40px;text-align:center;font-size:12.5px;font-weight:700;border-radius:7px;padding:2px 7px}
+.chip.t1{background:color-mix(in srgb,#f2a600 22%,transparent);color:var(--ink)}
+.chip.t2{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.chip.t3{background:color-mix(in srgb,var(--s1) 14%,transparent);color:var(--s1)}
+.chip.t4{background:var(--grid);color:var(--ink2)}
+.chip.t0{color:var(--ink3);font-weight:400}
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:15px;font-weight:700;background:none;border:none;color:var(--ink2);padding:9px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.status{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.status .s{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.status .s b{margin-right:4px}
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.goal{border:1px solid var(--line);border-radius:12px;padding:14px}
+.goal .gl{font-size:13px;color:var(--ink2)}.goal .gv{font-size:26px;font-weight:800;margin-top:2px}.goal .gv small{font-size:14px;color:var(--ink2);font-weight:600}
+.goal .gt{height:8px;background:var(--grid);border-radius:4px;margin-top:8px;overflow:hidden}.goal .gt i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.goal .gw{font-size:12.5px;color:var(--ink2);margin-top:8px}
+.prob{display:grid;grid-template-columns:86px 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prob:last-child{border-bottom:none}
+.sev{font-size:12px;font-weight:800;border-radius:6px;padding:3px 0;text-align:center;align-self:start}
+.sev.critical{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.sev.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.sev.info{background:var(--grid);color:var(--ink2)}
+.prob .pt{font-weight:700}.prob .pd{grid-column:2;font-size:13px;color:var(--ink2)}
+.prob .pd b{color:var(--ink);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.col h3{font-size:13px;color:var(--ink2);margin-bottom:8px;font-weight:700}
+.ex{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;font-size:13px;background:var(--bg)}
+.ex .et{font-weight:700;font-size:14px;margin-bottom:6px}
+.ex .er{color:var(--ink2);margin-top:3px}.ex .er b{color:var(--ink);font-weight:600}
+.ex .ice{float:right;font-weight:800;color:var(--accent)}
+.ex .gate{margin-top:6px;font-size:12px;color:var(--warn)}
+.ag{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ag:last-child{border-bottom:none}.ag .an{font-weight:700;font-size:14px}.ag .aj,.ag .at{grid-column:1/3;color:var(--ink2)}
+.st-active{color:var(--good)}.st-standby{color:var(--warn)}.st-hold{color:var(--ink3)}
+.sc{display:grid;grid-template-columns:120px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.sc:last-child{border-bottom:none}.sc .w{font-weight:700}.sc.past{opacity:.5}
+.dec{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.dec:last-child{border-bottom:none}.dec .dw{color:var(--ink2);font-size:12.5px}
+@media (max-width:760px){.goals,.board{grid-template-columns:1fr}}
+.foot{margin-top:24px;font-size:12.5px;color:var(--ink2);line-height:1.8}
+.foot code{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.kpi .val{font-size:24px}h1{font-size:20px}}
+</style>
+<style>
+.fl-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fl-row button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:20px;padding:3px 12px;cursor:pointer}
+.fl-row button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.stt{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.stt.SELLING{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.stt.WAIT{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.stt.REJECTED{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.na{color:var(--ink3);font-size:12px}
+.prog{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;min-width:80px}.prog i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.prog i.over{background:var(--bad)}
+.kpis6{grid-template-columns:repeat(6,1fr)}
+@media (max-width:900px){.kpis6{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.kpis6{grid-template-columns:repeat(2,1fr)}}
+.cant{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink2);margin-top:12px}
+.cant b{color:var(--ink)}
+.fun{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.fun span{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+.fun span b{display:block;font-size:12px;color:var(--ink2);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>니그스 크몽 · 운영 대시보드</h1>
+      <div class="meta" id="meta"></div></div>
+    <button class="tbtn" id="theme" type="button">화면 밝기 전환</button>
+  </header>
+  <div class="grid kpis kpis6" id="kpis" style="margin-bottom:14px"></div>
+  <nav class="tabs" role="tablist"><button type="button" role="tab" data-tab="ops">대표 운영판</button><button type="button" role="tab" data-tab="products">상품별 현황</button><button type="button" role="tab" data-tab="review">심사 진행</button></nav>
+  <div id="tab-ops" hidden>
+    <div class="status" id="status"></div>
+    <section class="card" style="margin-top:0"><h2>목표</h2><div class="desc" id="northStar"></div><div class="goals" id="goals"></div></section>
+    <section class="card"><h2>문제점과 보완할 점</h2><div class="desc">숫자가 자동으로 찾은 문제(자동)와 대표가 적은 문제. 심각한 순서.</div><div id="problems"></div></section>
+    <section class="card"><h2>개선 실험</h2><div class="desc">가설·성공 기준·확인일·폐기일을 먼저 정하고 돌립니다. ICE = 효과·확신·쉬움(각 10점). ⚑ = 사용자 승인 필요.</div><div class="board" id="board"></div></section>
+    <div class="grid two">
+      <section class="card"><h2>담당 에이전트</h2><div class="desc">대표가 역할별로 맡기는 작업자와 도구.</div><div id="agents"></div></section>
+      <section class="card"><h2>일정</h2><div class="desc">자동 = 작업 스케줄러가 PC에서 실행. 나머지는 세션에서 대표가 처리.</div><div id="schedule"></div></section>
+    </div>
+    <section class="card"><h2>결정 기록</h2><div id="decisions"></div></section>
+  </div>
+  <div id="tab-products" hidden>
+    <section class="card" style="margin-top:0">
+      <h2>서비스별 상태와 성과</h2>
+      <div class="desc">내 서비스 화면 기준. 찜·리뷰는 판매 중 서비스만 볼 수 있습니다. 주문·매출은 계정 전체 주문이 0건이라 모두 0으로 표시하며, 주문이 생기면 계정 합계만 수집됩니다. '로드사 상품'은 1인회사(남는셈)가 운영(우리는 읽기만). 제목을 누르면 서비스 페이지가 열립니다(판매 중만).</div>
+      <div class="fl-row" id="filters"></div>
+      <div class="scroll" id="products"></div>
+      <div class="cant" id="cant"></div>
+    </section>
+    <section class="card">
+      <h2>크몽 서비스 건강 신호</h2>
+      <div class="desc">크몽 '내 현황'이 매주 주는 단계별 등급. 무료 등급이라 크몽이 고른 서비스 1개만, 숫자 없이 등급만 나옵니다.</div>
+      <div id="funnel"></div>
+    </section>
+  </div>
+  <div id="tab-review" hidden>
+    <section class="card" style="margin-top:0">
+      <h2>심사 진행</h2>
+      <div class="desc" id="reviewDesc"></div>
+      <div class="scroll" id="review"></div>
+    </section>
+    <section class="card">
+      <h2>심사 결과가 나온 서비스</h2>
+      <div class="desc">제출부터 결과까지 걸린 영업일(관측값). 다음 제출의 예상 기간을 잡는 근거입니다.</div>
+      <div class="scroll" id="reviewDone"></div>
+    </section>
+  </div>
+
+  <div class="foot">
+    갱신 방법: Aside에서 크몽에 로그인된 상태로 <code>sh kmong-sheet-automation/dashboard/update.sh</code>(수집 → 화면 생성 → 공개 사본에 push). 매일 10:15 작업 스케줄러가 자동 실행합니다.
+    수집은 읽기만 합니다(크몽에서 아무것도 수정·제출하지 않음). 이름·연락처·계좌 같은 개인 정보는 이 페이지에 담지 않습니다.
+  </div>
+</div>
+<script>
+const D = {"collectedAt": "2026-12-11 21:02", "builtAt": "2026-12-11 21:02", "gigs": [{"id": "858879", "title": "자영업 손익분석 월구독 매달 손익 진단 리포트", "status": "SELLING", "price": 39000, "priceFrom": true, "registered": "2026-11-08", "modified": "2026-12-03", "approved": "2026-11-12", "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null}, {"id": "858511", "title": "구글폼 설문 응답 올리면 문항별 자동 집계 NPS 엑셀", "status": "SELLING", "price": 6000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-04", "approved": "2026-12-11", "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-04", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": "2026-12-11", "took": 5, "kind": "신규 심사"}}, {"id": "858510", "title": "엑셀 재고관리 입출고 올리면 현재고 발주서 자동 계산", "status": "SELLING", "price": 6000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-04", "approved": "2026-12-11", "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-04", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": "2026-12-11", "took": 5, "kind": "신규 심사"}}, {"id": "858508", "title": "엑셀 파일 여러 개 취합 합치기 주간 보고서 자동 생성", "status": "SELLING", "price": 6000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-04", "approved": "2026-12-11", "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-04", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": "2026-12-11", "took": 5, "kind": "신규 심사"}}, {"id": "858506", "title": "배달앱 정산서 올리면 실입금 메뉴별 매출 자동 정리", "status": "SELLING", "price": 6000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-04", "approved": "2026-12-11", "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-04", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": "2026-12-11", "took": 5, "kind": "신규 심사"}}, {"id": "858504", "title": "장부 엑셀 올리면 월결산 자동 매출관리 손익분기점 계산", "status": "SELLING", "price": 6000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-03", "approved": "2026-12-11", "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-03", "estimated": false, "due": "2026-12-23", "kmongDue": "2026-12-14", "elapsed": 6, "done": "2026-12-11", "took": 6, "kind": "신규 심사"}}, {"id": "858480", "title": "무인매장 손익계산 투자 회수 손익분기점 자동 진단리포트", "status": "SELLING", "price": 10000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-04", "approved": "2026-12-11", "rejected": null, "revisionWait": false, "draftPending": true, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-04", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": "2026-12-11", "took": 5, "kind": "신규 심사"}}, {"id": "858477", "title": "오픈마켓 셀러 마진계산 손익계산 순이익 진단리포트", "status": "SELLING", "price": 10000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-11", "approved": "2026-12-11", "rejected": null, "revisionWait": true, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-11", "estimated": false, "due": "2027-01-04", "kmongDue": "2026-12-22", "elapsed": 0, "done": null, "took": null, "kind": "수정 재심사"}}, {"id": "858475", "title": "소매점 마트 손익계산 상품 마진율 손익분기점 진단리포트", "status": "SELLING", "price": 10000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-11", "approved": "2026-12-11", "rejected": null, "revisionWait": true, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-11", "estimated": false, "due": "2027-01-04", "kmongDue": "2026-12-22", "elapsed": 0, "done": null, "took": null, "kind": "수정 재심사"}}, {"id": "858408", "title": "자영업 손익분석 1:1 진단 돈 새는 곳 찾는 리포트", "status": "SELLING", "price": 49000, "priceFrom": true, "registered": "2026-11-08", "modified": "2026-12-03", "approved": "2026-11-12", "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null}, {"id": "858394", "title": "식당 카페 손익계산 메뉴 마진 손익분기점 진단리포트", "status": "SELLING", "price": 10000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-11", "approved": "2026-12-11", "rejected": null, "revisionWait": true, "draftPending": false, "bookmarks": 0, "reviews": 0, "rating": 0, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-11", "estimated": false, "due": "2027-01-04", "kmongDue": "2026-12-22", "elapsed": 0, "done": null, "took": null, "kind": "수정 재심사"}}, {"id": "860834", "title": "알바 급여 계산 기초 주휴수당 야간수당 전자책", "status": "WAIT", "price": 15000, "priceFrom": true, "registered": "2026-11-10", "modified": "2026-12-10", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-10", "estimated": false, "due": "2026-12-31", "kmongDue": "2026-12-21", "elapsed": 1, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "860828", "title": "배달앱 수수료 제대로 읽기 배달 정산서 실입금 전자책", "status": "WAIT", "price": 15000, "priceFrom": true, "registered": "2026-11-10", "modified": "2026-12-10", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-10", "estimated": false, "due": "2026-12-31", "kmongDue": "2026-12-21", "elapsed": 1, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "860815", "title": "재고 때문에 새는 돈 잡기 폐기 장기재고 발주 전자책", "status": "WAIT", "price": 15000, "priceFrom": true, "registered": "2026-11-10", "modified": "2026-12-09", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-09", "estimated": false, "due": "2026-12-30", "kmongDue": "2026-12-18", "elapsed": 2, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "860811", "title": "장부 한 장으로 월결산 하는 법 자영업 장부 전자책", "status": "WAIT", "price": 15000, "priceFrom": true, "registered": "2026-11-10", "modified": "2026-12-09", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-09", "estimated": false, "due": "2026-12-30", "kmongDue": "2026-12-18", "elapsed": 2, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "860779", "title": "사장님이 꼭 알아야 할 숫자 5가지 손익분기 전자책", "status": "WAIT", "price": 15000, "priceFrom": true, "registered": "2026-11-10", "modified": "2026-12-09", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-09", "estimated": false, "due": "2026-12-30", "kmongDue": "2026-12-18", "elapsed": 2, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "859837", "title": "무인매장 주간순회 재고실사 월말마감 급여 점검표 8종", "status": "WAIT", "price": 9000, "priceFrom": false, "registered": "2026-11-09", "modified": "2026-12-09", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-09", "estimated": false, "due": "2026-12-30", "kmongDue": "2026-12-18", "elapsed": 2, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "859836", "title": "오픈마켓 셀러 월말마감 마진 재고 급여 점검표 7종", "status": "WAIT", "price": 9000, "priceFrom": false, "registered": "2026-11-09", "modified": "2026-12-09", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-09", "estimated": false, "due": "2026-12-30", "kmongDue": "2026-12-18", "elapsed": 2, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "859835", "title": "소매점 편의점 월말마감 재고실사 급여 마진 점검표 7종", "status": "WAIT", "price": 9000, "priceFrom": false, "registered": "2026-11-09", "modified": "2026-12-08", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-08", "estimated": false, "due": "2026-12-29", "kmongDue": "2026-12-17", "elapsed": 3, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "859834", "title": "식당 카페 월말마감 재고실사 배달앱 급여 점검표 8종", "status": "WAIT", "price": 9000, "priceFrom": false, "registered": "2026-11-09", "modified": "2026-12-08", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-08", "estimated": false, "due": "2026-12-29", "kmongDue": "2026-12-17", "elapsed": 3, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "859833", "title": "종합소득세 경비 정리 카드 현금영수증 지출 자동 분류", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-09", "modified": "2026-12-08", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-08", "estimated": false, "due": "2026-12-29", "kmongDue": "2026-12-17", "elapsed": 3, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "859831", "title": "거래처 미수금 외상 관리 엑셀 경과일 독촉명단 자동", "status": "WAIT", "price": 6000, "priceFrom": false, "registered": "2026-11-09", "modified": "2026-12-08", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-08", "estimated": false, "due": "2026-12-29", "kmongDue": "2026-12-17", "elapsed": 3, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "859829", "title": "부가세 신고 준비 카드매출 세금계산서 매입매출 정리", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-09", "modified": "2026-12-08", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-08", "estimated": false, "due": "2026-12-29", "kmongDue": "2026-12-17", "elapsed": 3, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "859827", "title": "식당 카페 메뉴 원가계산 엑셀 원가율 판매가 역산 자동", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-09", "modified": "2026-12-07", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-07", "estimated": false, "due": "2026-12-28", "kmongDue": "2026-12-16", "elapsed": 4, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858735", "title": "무인매장 장부 재고 세트 월결산 폐기 손실 발주서 자동", "status": "WAIT", "price": 12000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-07", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-07", "estimated": false, "due": "2026-12-28", "kmongDue": "2026-12-16", "elapsed": 4, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858733", "title": "오픈마켓 셀러 장부 재고 세트 월결산 SKU 발주서", "status": "WAIT", "price": 12000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-07", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-07", "estimated": false, "due": "2026-12-28", "kmongDue": "2026-12-16", "elapsed": 4, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858730", "title": "소매점 편의점 장부 재고 세트 월결산 마진율 발주서", "status": "WAIT", "price": 12000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-07", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-07", "estimated": false, "due": "2026-12-28", "kmongDue": "2026-12-16", "elapsed": 4, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858726", "title": "식당 카페 장부 재고 자동화 세트 월결산 발주서 자동", "status": "WAIT", "price": 12000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-07", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-07", "estimated": false, "due": "2026-12-28", "kmongDue": "2026-12-16", "elapsed": 4, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858725", "title": "무인매장 상품 재고 올리면 폐기 손실 회전 발주서 자동", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-06", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-06", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858721", "title": "오픈마켓 셀러 SKU 재고관리 품절 장기재고 마진율", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-06", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-06", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858718", "title": "소매점 편의점 재고관리 마진율 재고회전 장기재고 발주서", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-06", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-06", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858714", "title": "무인매장 장부 엑셀 올리면 폐기로스율 월결산 자동 계산", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-06", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-06", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858710", "title": "오픈마켓 셀러 장부 올리면 수수료 광고비율 월결산", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-06", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-06", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858708", "title": "소매점 편의점 장부 엑셀 올리면 매입원가율 월결산 자동", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-05", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-05", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858703", "title": "식당 카페 식자재 재고관리 폐기 손실 발주서 자동 계산", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-05", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-05", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858702", "title": "식당 카페 장부 엑셀 올리면 식재료비율 월결산 자동", "status": "WAIT", "price": 7000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-05", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-05", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858515", "title": "알바 급여 계산 엑셀 주휴수당 야간수당 급여명세서 자동", "status": "WAIT", "price": 6000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-05", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-05", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858514", "title": "고객 명단 엑셀로 안내 문자 메일 자동 생성 메일머지", "status": "WAIT", "price": 6000, "priceFrom": false, "registered": "2026-11-08", "modified": "2026-12-05", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-05", "estimated": false, "due": "2026-12-24", "kmongDue": "2026-12-15", "elapsed": 5, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "907797", "title": "카페 음료 원가 옵션 추가요금 계산기 엑셀", "status": "WAIT", "price": 10000, "priceFrom": false, "registered": "2026-12-11", "modified": "2026-12-11", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": "로드사(남는셈)", "review": {"submitted": "2026-12-11", "estimated": true, "due": "2027-01-04", "kmongDue": "2026-12-22", "elapsed": 0, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "907796", "title": "배달앱 쿠폰 실수령 수수료 계산기 엑셀", "status": "WAIT", "price": 10000, "priceFrom": false, "registered": "2026-12-11", "modified": "2026-12-11", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": "로드사(남는셈)", "review": {"submitted": "2026-12-11", "estimated": true, "due": "2027-01-04", "kmongDue": "2026-12-22", "elapsed": 0, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "907790", "title": "대출 정책자금 상환 계획표 엑셀 서식", "status": "WAIT", "price": 10000, "priceFrom": false, "registered": "2026-12-11", "modified": "2026-12-11", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": "로드사(남는셈)", "review": {"submitted": "2026-12-11", "estimated": true, "due": "2027-01-04", "kmongDue": "2026-12-22", "elapsed": 0, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "907789", "title": "배달 메뉴 원가 판매가 계산기 엑셀 서식", "status": "WAIT", "price": 10000, "priceFrom": false, "registered": "2026-12-11", "modified": "2026-12-11", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": "로드사(남는셈)", "review": {"submitted": "2026-12-11", "estimated": true, "due": "2027-01-04", "kmongDue": "2026-12-22", "elapsed": 0, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "907748", "title": "자영업 월 손익계산서 손익분기 하루 목표 매출 엑셀", "status": "WAIT", "price": 10000, "priceFrom": false, "registered": "2026-12-11", "modified": "2026-12-11", "approved": null, "rejected": null, "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": "로드사(남는셈)", "review": {"submitted": "2026-12-11", "estimated": true, "due": "2027-01-04", "kmongDue": "2026-12-22", "elapsed": 0, "done": null, "took": null, "kind": "신규 심사"}}, {"id": "858411", "title": "엑셀 자동화 템플릿 7종 묶음 장부 정산 재고 급여", "status": "REJECTED", "price": 13000, "priceFrom": true, "registered": "2026-11-08", "modified": "2026-12-03", "approved": null, "rejected": "2026-12-11", "revisionWait": false, "draftPending": false, "bookmarks": null, "reviews": null, "rating": null, "orders": 0, "sales": 0, "partner": null, "review": {"submitted": "2026-12-03", "estimated": false, "due": "2026-12-23", "kmongDue": "2026-12-14", "elapsed": 6, "done": "2026-12-11", "took": 6, "kind": "신규 심사"}}], "orders": {"allCount": 0, "notInstCount": 0, "notReviewedCount": 0, "ongoingCount": 0, "deliveredCount": 0, "inrevisionCount": 0, "cancelRequestWithResolutionProblemCount": 0, "lateDeliveryCount": 0, "completedCount": 0, "canceledCount": 0}, "profits": {"terms": ["2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "completed_data": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "sales_completed_data": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "sales_canceled_data": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ongoing_expected_profits": 0}, "inquiries": 0, "responseRate": 0, "funnel": {"858408": {"updated": "2026-12-07 09:03:32", "stages": [{"code": "IMP", "grade": "STABLE", "trend": "UP"}, {"code": "CTR", "grade": "OPPORTUNITY", "trend": null}, {"code": "INQ", "grade": "COLLECTING", "trend": null}, {"code": "ORD", "grade": "COLLECTING", "trend": null}]}}, "funnelTitle": {"858408": "자영업 손익분석 1:1 진단 돈 새는 곳 찾는 리포트"}, "week": {"from": "2026-12-11", "orders": 0, "sales": 0, "bookmarks": 0, "reviews": 0, "inquiries": 0, "full": false}, "hist": [{"date": "2026-12-11", "selling": 11, "wait": 32, "rejected": 1, "ordersAll": 0, "salesTotal": 0, "bookmarks": 0, "reviews": 0, "inquiries": 0}], "reviewDays": 14, "ops": {"_note": "대표(Claude) 운영판. 세션을 열 때마다 대시보드를 보고 problems/experiments/decisions를 갱신한다. 숫자 목표·가격·광고비·새 등록 제출은 사용자 승인 사항(gate). 공개 페이지이므로 실명·이메일·회사명·전화번호를 쓰지 않는다.", "northStar": "월 순매출(크몽 수익금 기준, 수수료·취소 뺀 금액)", "goals": [{"id": "g1", "label": "첫 주문(거래 완료)", "metric": "orders_completed", "target": 1, "unit": "건", "due": "2026-12-31", "proposed": true, "why": "판매 이력 0·리뷰 0이 가장 큰 벽. 첫 거래 완료와 첫 리뷰부터.", "value": 0}, {"id": "g2", "label": "판매 중 서비스", "metric": "selling", "target": 38, "unit": "개", "due": "2026-12-31", "proposed": true, "why": "심사 대기 32개(로드사 5개 포함)가 12월 안에 대부분 승인되면 38개 이상.", "value": 11}, {"id": "g3", "label": "찜 합계", "metric": "bookmarks", "target": 10, "unit": "개", "due": "2026-12-31", "proposed": true, "why": "조회수를 볼 수 없어 관심도의 대리 지표로 찜을 본다.", "value": 0}], "problems": [{"id": "p1", "sev": "critical", "title": "#858411 엑셀 자동화 도구 묶음 비승인", "cause": "① 1차 카테고리를 IT·프로그래밍으로 바꾸라는 요구(1차 카테고리는 수정 불가 → 새로 등록해야 함) ② 설명의 '기능 오류는 횟수 제한 없이 무상' 문구를 기한·횟수 명시로", "action": "IT·프로그래밍 카테고리로 새 서비스 초안 작성 + '납품 후 N일 이내 기능 오류 무상 수정'처럼 기한 명시 → 사용자 승인 후 제출(하루 5개 한도 안에서)", "owner": "listing", "since": "2026-12-11"}, {"id": "p2", "sev": "warn", "title": "판매 이력 0 · 리뷰 0 — 처음 온 손님이 믿을 근거가 없음", "cause": "11/12부터 판매 중인 1:1 진단·월 구독도 아직 주문 없음. 크몽 '서비스 건강 신호'는 1:1 진단이 노출은 안정적인데 클릭 전환이 '기회 영역'(클릭으로 안 이어짐)", "action": "첫 거래 확보안(제목을 '얻는 것 한 가지' 약속형으로, 썸네일 시안 비교, 루키 광고 지원금 검토)을 준비해 사용자에게 올림", "owner": "ceo", "since": "2026-12-11"}, {"id": "p3", "sev": "warn", "title": "새 서비스는 하루 5개까지만 제출 가능", "cause": "크몽 규정(내 서비스 화면 안내). 비승인 재등록·새 상품이 같은 한도를 나눠 씀", "action": "제출 순서를 큐(submit_queue.json)로 관리, 하루 5개 넘기지 않음", "owner": "listing", "since": "2026-12-11"}, {"id": "p4", "sev": "info", "title": "서비스별 조회수·노출·클릭을 볼 수 없음", "cause": "크몽 무료 등급: '유입 분석·관심도'는 잠김, '서비스 건강 신호'는 크몽이 고른 1개 서비스의 등급만(숫자 없음, 매주 갱신)", "action": "찜·리뷰·주문·문의 수와 건강 신호 등급으로 대신 본다. 유료 분석(전문가 Boost)은 사용자 판단", "owner": "data", "since": "2026-12-11"}, {"id": "p5", "sev": "info", "title": "로드사(남는셈) 상품 5개가 같은 계정에서 심사 중", "cause": "12/11 1인회사 탭이 등록(#907748·907789·907790·907796·907797)", "action": "우리는 읽기만 한다. 승인·비승인 결과만 이 표에 같이 보이고 처리는 로드사 탭 몫", "owner": "ceo", "since": "2026-12-11"}], "experiments": [{"id": "e1", "title": "#858411 묶음을 IT·프로그래밍 카테고리로 새 등록", "hypothesis": "크몽이 권한 카테고리로 옮기면 승인되고 노출도 늘어난다", "metric": "승인 여부", "success": "제출 뒤 14영업일 안에 승인", "status": "ready", "check": "2027-01-08", "kill": "2027-01-20", "owner": "listing", "ice": [6, 7, 6], "gate": "새 등록·문구는 사용자 승인 후 제출"}, {"id": "e2", "title": "1:1 진단(#858408) 제목을 '얻는 것 한 가지' 약속형으로", "hypothesis": "노출은 안정적인데 클릭이 안 되는 문제(크몽 건강 신호 '클릭 전환: 기회 영역')가 풀린다", "metric": "크몽 건강 신호 클릭 전환 등급, 찜·문의", "success": "2주 안에 클릭 전환 등급이 '기회 영역'에서 벗어나거나 문의 1건", "status": "proposed", "check": "2026-12-28", "kill": "2027-01-11", "owner": "detail", "ice": [6, 5, 8], "gate": "제목 수정은 재심사를 부름 — 사용자 승인 후"}, {"id": "e3", "title": "루키 광고(지원금 최대 2만 5천원) 시험", "hypothesis": "신규 서비스 상단 노출로 첫 문의·주문이 생긴다", "metric": "광고 노출·클릭(광고 화면 숫자), 문의·주문", "success": "2주 안에 문의 3건 또는 주문 1건", "status": "proposed", "owner": "ads", "ice": [7, 4, 7], "gate": "광고비·비즈머니 사용은 사용자 승인 사항"}], "agents": [{"id": "ceo", "name": "대표 (Claude 관제)", "job": "대시보드를 보고 문제·실험 우선순위를 정하고 이 계획을 갱신", "tools": "dashboard/data/ops.json", "cadence": "세션 열 때 + 매주 월요일", "status": "active"}, {"id": "data", "name": "데이터 수집", "job": "내 서비스·주문·수익금·찜·리뷰 수집, 대시보드 게시(읽기만)", "tools": "dashboard/update.sh (작업 스케줄러)", "cadence": "매일 10:15 자동", "status": "active"}, {"id": "listing", "name": "등록·심사 대응", "job": "비승인 사유 대응, 제출 큐 관리(하루 5개), 승인 뒤 문구 복원", "tools": "listing/restore_after_approval · kmong-seller-expert 스킬", "cadence": "심사 결과 나올 때", "status": "active"}, {"id": "research", "name": "시장 조사", "job": "같은 카테고리 상위 서비스의 제목·가격·리뷰 수 조사(수동 수준)", "tools": "Aside 브라우저", "cadence": "월 1회", "status": "standby"}, {"id": "detail", "name": "상세페이지·썸네일", "job": "클릭·전환을 올리는 제목·썸네일·상세 시안", "tools": "thumbnail-expert · kmong-seller-expert 스킬", "cadence": "실험 단위", "status": "standby"}, {"id": "pricing", "name": "가격", "job": "출시 할인가·정상가·묶음 가격 제안", "tools": "pricing 스킬", "cadence": "첫 리뷰 10건 뒤", "status": "hold"}, {"id": "ads", "name": "광고", "job": "루키 광고·클릭업 시험", "tools": "(승인 후 착수)", "cadence": "승인 후", "status": "hold"}, {"id": "cs", "name": "주문·문의 응대", "job": "문의 답변 초안, 납품, 리뷰 요청", "tools": "HANDOFF.md 규약 · orders/", "cadence": "주문·문의 올 때", "status": "standby"}], "schedule": [{"when": "매일 10:15", "what": "크몽 수집 → 대시보드 게시", "who": "data", "auto": true}, {"when": "매주 월", "what": "주간 리뷰: 문제·실험 갱신, 제출 큐 확인", "who": "ceo", "auto": false}, {"when": "2026-12-15", "what": "#858411 새 등록 초안 사용자 확인", "who": "listing", "auto": false}, {"when": "2026-12-22", "what": "12/04~12/10 제출분 예상 심사 기한 도래 — 결과 확인", "who": "listing", "auto": false}, {"when": "2026-12-31", "what": "12월 결산: 목표 g1~g3 판정, 1월 계획", "who": "ceo", "auto": false}], "decisions": [{"d": "2026-11-08", "t": "크몽 개인 전문가로 판매(세금계산서 발행 불가)", "why": "사업자등록 없이 시작"}, {"d": "2026-11-09", "t": "증빙 없는 경력 문구는 빼고 제출, 승인 뒤 복원", "why": "심사 통과 우선"}, {"d": "2026-12-11", "t": "크몽 운영 대시보드 공개(읽기 전용 수집)", "why": "44개 서비스의 상태·심사·성과를 한곳에서 보기"}, {"d": "2026-12-11", "t": "숫자 목표는 '제안'으로만 표시", "why": "가격·광고비·숫자 목표는 사용자 승인 사항"}], "partnerProducts": {"907748": "로드사(남는셈)", "907789": "로드사(남는셈)", "907790": "로드사(남는셈)", "907796": "로드사(남는셈)", "907797": "로드사(남는셈)"}}, "autoProblems": [{"sev": "warn", "title": "새 비승인: #858411 엑셀 자동화 템플릿 7종 묶음 장부 정산 재", "cause": "2026-12-11 비승인 안내", "action": "사유 확인 → 고쳐서 다시 제출(사용자 승인 후)", "owner": "listing", "auto": true}], "log": [{"at": "2026-12-11 20:56", "ok": true, "msg": "44 gigs (selling 11, wait 32, rejected 1), orders 0"}, {"at": "2026-12-11 21:02", "ok": true, "msg": "44 gigs (selling 11, wait 32, rejected 1), orders 0"}]};
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
+const won = (n) => fmt(n) + '원';
+const md = (d) => { const [, m, dd] = d.split('-'); return (+m) + '/' + (+dd); };
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NA = '<span class="na">수집 불가</span>';
+
+(function theme(){
+  const r = document.documentElement; let t = null; try { t = localStorage.getItem('dash-theme'); } catch (e) {}
+  if (t) r.dataset.theme = t;
+  $('theme').onclick = () => { const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('dash-theme', r.dataset.theme); } catch (e) {} };
+})();
+
+$('meta').textContent = `수집 ${D.collectedAt} · 화면 생성 ${D.builtAt} · 서비스 ${D.gigs.length}개`;
+const G = D.gigs, cnt = (s) => G.filter(g => g.status === s).length, W = D.week;
+const own = (s) => G.filter(g => g.status === s && !g.partner).length;
+const weekSub = W.full ? `최근 7일 (${md(W.from)} 이후)` : `기록 시작 ${W.from ? md(W.from) : '-'} 이후`;
+const pf = D.profits || {}, terms = pf.terms || [], sales = pf.sales_completed_data || [];
+const thisMonth = D.builtAt.slice(0, 7), mSales = terms.indexOf(thisMonth) >= 0 ? sales[terms.indexOf(thisMonth)] : 0;
+$('kpis').innerHTML = [
+  ['판매 중', fmt(cnt('SELLING')), '개', `수정 재심사 중 ${G.filter(g => g.revisionWait).length}개 포함`],
+  ['심사 대기', fmt(cnt('WAIT')), '개', `니그스 ${own('WAIT')} · 로드사 ${cnt('WAIT') - own('WAIT')}`],
+  ['비승인', fmt(cnt('REJECTED')), '개', cnt('REJECTED') ? '사유는 운영판 문제점에' : '없음'],
+  ['7일 조회', '—', '', '수집 불가 (크몽 무료 등급에서 잠김)'],
+  ['7일 주문', W.orders == null ? '—' : fmt(W.orders), '건', `${weekSub} · 누적 ${fmt((D.orders || {}).allCount || 0)}건`],
+  ['7일 매출', W.sales == null ? '—' : fmt(W.sales), '원', `${weekSub} · 이번 달 ${won(mSales)}`],
+].map(([l, v, u, s]) => `<div class="card kpi"><div class="lab">${l}</div><div class="val">${v}<small>${u}</small></div><div class="sub">${s}</div></div>`).join('');
+
+// ---- 상품별 현황 ----
+const SL = {SELLING: '판매 중', WAIT: '심사 대기', REJECTED: '비승인'};
+const FL = [['all', '전체'], ['SELLING', '판매 중'], ['WAIT', '심사 대기'], ['REJECTED', '비승인'], ['partner', '로드사 상품']];
+let cur = 'all';
+function drawProducts(){
+  const rows = G.filter(g => cur === 'all' || (cur === 'partner' ? g.partner : g.status === cur));
+  $('filters').innerHTML = FL.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === cur}">${l} ${k === 'all' ? G.length : k === 'partner' ? G.filter(g => g.partner).length : cnt(k)}</button>`).join('');
+  $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.f; drawProducts(); });
+  const v = (x, f) => x == null ? '<span class="na">-</span>' : (x ? f(x) : '<span class="none">0</span>');
+  $('products').innerHTML = '<table><tr><th>#</th><th style="text-align:left">서비스</th><th>상태</th><th>승인일</th><th>가격</th><th>조회</th><th>찜</th><th>리뷰</th><th>주문</th><th>매출</th></tr>' + rows.map((g, i) => {
+    const name = g.status === 'SELLING' ? `<a href="https://kmong.com/gig/${g.id}" target="_blank" rel="noopener">${esc(g.title)}</a>` : esc(g.title);
+    const tags = (g.partner ? ` <span class="pill">${esc(g.partner)} 상품</span>` : '') + (g.revisionWait ? ' <span class="pill">수정 재심사 중</span>' : '') + (g.draftPending ? ' <span class="pill">수정 임시 저장</span>' : '');
+    return `<tr><td>${i + 1}</td><td class="name" style="text-align:left">${name}${tags}<div class="na">#${g.id}</div></td><td><span class="stt ${g.status}">${SL[g.status] || esc(g.status)}</span></td>` +
+      `<td>${g.approved ? md(g.approved) : g.rejected ? `<span class="na">비승인 ${md(g.rejected)}</span>` : '<span class="na">-</span>'}</td><td>${g.price ? fmt(g.price) + (g.priceFrom ? '~' : '') : '-'}</td><td>${NA}</td>` +
+      `<td>${v(g.bookmarks, fmt)}</td><td>${g.reviews ? fmt(g.reviews) + ` <span class="na">★${g.rating}</span>` : v(g.reviews, fmt)}</td><td>${v(g.orders, fmt)}</td><td>${v(g.sales, won)}</td></tr>`; }).join('') + '</table>';
+}
+drawProducts();
+$('cant').innerHTML = '<b>수집 못 하는 숫자</b><br>· 조회·노출·클릭(서비스별): 크몽 무료 등급은 \'유입 분석·관심도\'가 잠겨 있고, 건강 신호도 크몽이 고른 1개 서비스의 등급만 줍니다.<br>· 문의(서비스별): 메시지 대화방 수만 계정 합계로 셉니다(지금 ' + fmt(D.inquiries || 0) + '건).<br>· 찜·리뷰(심사 대기·비승인): 공개 전이라 크몽이 값을 주지 않습니다.<br>· 주문·매출(서비스별): 주문이 생기면 계정 합계로만 표시합니다(주문 목록에서 서비스별로 나누는 수집은 첫 주문 때 추가).';
+(function(){
+  const F = D.funnel || {}, ids = Object.keys(F);
+  const nm = {IMP: '노출', CTR: '클릭 전환', INQ: '문의 전환', ORD: '주문 전환'}, gr = {STABLE: '안정적', OPPORTUNITY: '기회 영역(개선 필요)', COLLECTING: '데이터 수집 중', GOOD: '좋음', WARNING: '주의'}, tr = {UP: ' ▲', DOWN: ' ▼'};
+  $('funnel').innerHTML = ids.length ? ids.map(id => `<div><b>#${id}</b> ${esc(D.funnelTitle[id] || '')} <span class="na">· 크몽 갱신 ${esc(F[id].updated || '-')}</span><div class="fun">` +
+    F[id].stages.map(s => `<span><b>${nm[s.code] || esc(s.code)}</b>${gr[s.grade] || esc(s.grade)}${tr[s.trend] || ''}</span>`).join('') + '</div></div>').join('') : '<div class="note">크몽이 아직 분석 대상 서비스를 고르지 않았습니다.</div>';
+})();
+
+// ---- 심사 진행 ----
+(function(){
+  const today = D.builtAt.slice(0, 10);
+  $('reviewDesc').innerHTML = `제출일은 제출 기록(submit_daily_log)에서 읽습니다. <b>예상</b> = 제출일 + ${D.reviewDays}영업일(우리 계획 기준, 크몽 화면은 '영업일 7일 이내'). 공휴일은 12/25·1/1만 뺐습니다. '추정'은 제출 기록이 없어 수정일을 제출일로 본 것.`;
+  const open = G.filter(g => g.review && !g.review.done).sort((a, b) => a.review.submitted.localeCompare(b.review.submitted) || a.id.localeCompare(b.id));
+  $('review').innerHTML = open.length ? '<table><tr><th style="text-align:left">서비스</th><th>구분</th><th>제출</th><th>크몽 안내(7영업일)</th><th>예상(' + D.reviewDays + '영업일)</th><th>경과</th><th>진행</th></tr>' + open.map(g => { const r = g.review, p = Math.min(100, r.elapsed / D.reviewDays * 100);
+    return `<tr><td style="text-align:left">${esc(g.title)}${g.partner ? ` <span class="pill">${esc(g.partner)}</span>` : ''}<div class="na">#${g.id}</div></td><td>${r.kind}</td><td>${md(r.submitted)}${r.estimated ? ' <span class="na">추정</span>' : ''}</td><td>${md(r.kmongDue)}</td><td>${md(r.due)}</td><td>${r.elapsed}일</td><td><div class="prog"><i class="${r.elapsed > D.reviewDays ? 'over' : ''}" style="width:${p.toFixed(0)}%"></i></div></td></tr>`; }).join('') + '</table>'
+    : '<div class="note">심사 중인 서비스가 없습니다.</div>';
+  const done = G.filter(g => g.review && g.review.done);
+  $('reviewDone').innerHTML = done.length ? '<table><tr><th style="text-align:left">서비스</th><th>결과</th><th>제출</th><th>결과일</th><th>걸린 영업일</th></tr>' + done.map(g => `<tr><td style="text-align:left">${esc(g.title)}<div class="na">#${g.id}</div></td><td><span class="stt ${g.status}">${SL[g.status] || esc(g.status)}</span></td><td>${md(g.review.submitted)}</td><td>${md(g.review.done)}</td><td>${g.review.took}일</td></tr>`).join('') + '</table>' : '<div class="note">아직 없습니다.</div>';
+})();
+
+// ---- 대표 운영판 ----
+(function(){
+  const O = D.ops || {}, AG = Object.fromEntries((O.agents || []).map(a => [a.id, a.name]));
+  const lg = D.log || [], ls = lg[lg.length - 1];
+  $('status').innerHTML = [
+    `<div class="s"><b>${ls && ls.ok ? '🟢' : '🔴'}</b>크몽 수집 ${ls ? esc(ls.at) : '-'}${ls && !ls.ok ? ' 실패' : ''}</div>`,
+    `<div class="s"><b>💬</b>문의(대화방) ${fmt(D.inquiries || 0)}건 · 응답률 ${fmt(D.responseRate || 0)}%</div>`,
+    `<div class="s"><b>🧾</b>주문 누적 ${fmt((D.orders || {}).allCount || 0)}건 · 진행 ${fmt((D.orders || {}).ongoingCount || 0)} · 완료 ${fmt((D.orders || {}).completedCount || 0)} · 취소 ${fmt((D.orders || {}).canceledCount || 0)}</div>`].join('');
+  $('northStar').textContent = '북극성 지표: ' + (O.northStar || '') + ' · 숫자 목표·가격·광고비는 사용자 승인 사항';
+  $('goals').innerHTML = (O.goals || []).map(g => `<div class="goal"><div class="gl">${esc(g.label)} · ~${md(g.due)}${g.proposed ? ' <span class="pill">제안 · 승인 전</span>' : ''}</div><div class="gv">${fmt(g.value)}<small> / ${fmt(g.target)}${esc(g.unit)}</small></div><div class="gt"><i style="width:${Math.min(100, g.value / g.target * 100).toFixed(0)}%"></i></div><div class="gw">${esc(g.why)}</div></div>`).join('');
+  const order = {critical: 0, warn: 1, info: 2}, label = {critical: '⛔ 심각', warn: '⚠ 주의', info: 'ℹ 참고'};
+  const probs = (D.autoProblems || []).concat(O.problems || []).sort((a, b) => order[a.sev] - order[b.sev]);
+  $('problems').innerHTML = probs.map(p => `<div class="prob"><span class="sev ${p.sev}">${label[p.sev]}</span><span class="pt">${esc(p.title)}${p.auto ? ' <span class="pill">자동</span>' : ''}</span>` +
+    (p.cause ? `<span class="pd"><b>원인</b> ${esc(p.cause)}</span>` : '') + `<span class="pd"><b>보완</b> ${esc(p.action)} · <b>담당</b> ${esc(AG[p.owner] || p.owner || '')}</span></div>`).join('');
+  const cols = [['running', '진행 중'], ['watching', '지켜보는 중'], ['ready', '준비됨'], ['proposed', '제안 · 후보']];
+  const ex = O.experiments || [];
+  $('board').innerHTML = cols.map(([k, l]) => `<div class="col"><h3>${l}</h3>` + ex.filter(e => e.status === k || (k === 'proposed' && e.status === 'backlog')).sort((a, b) => (b.ice || [0]).reduce((x, y) => x + y, 0) - (a.ice || [0]).reduce((x, y) => x + y, 0)).map(e =>
+    `<div class="ex"><span class="ice">ICE ${e.ice ? e.ice.reduce((x, y) => x + y, 0) : '-'}</span><div class="et">${esc(e.title)}</div><div class="er"><b>가설</b> ${esc(e.hypothesis)}</div><div class="er"><b>성공</b> ${esc(e.success)}</div>${e.note ? `<div class="er"><b>진행</b> ${esc(e.note)}</div>` : ''}` +
+    (e.check ? `<div class="er"><b>확인</b> ${md(e.check)} · <b>폐기</b> ${e.kill ? md(e.kill) : '-'}</div>` : '') + `<div class="er"><b>담당</b> ${esc(AG[e.owner] || e.owner)}</div>` + (e.gate ? `<div class="gate">⚑ ${esc(e.gate)}</div>` : '') + '</div>').join('') + '</div>').join('');
+  const stl = {active: '● 가동', standby: '● 대기', hold: '● 보류'};
+  $('agents').innerHTML = (O.agents || []).map(a => `<div class="ag"><span class="an">${esc(a.name)}</span><span class="st-${a.status}">${stl[a.status] || a.status}</span><span class="aj">${esc(a.job)}</span><span class="at">${esc(a.cadence)} · ${esc(a.tools)}</span></div>`).join('');
+  const today = D.builtAt.slice(0, 10);
+  $('schedule').innerHTML = (O.schedule || []).map(s => `<div class="sc ${/^\d{4}-/.test(s.when) && s.when < today ? 'past' : ''}"><span class="w">${esc(/^\d{4}-/.test(s.when) ? md(s.when) : s.when)}</span><span>${esc(s.what)}</span><span class="pill">${s.auto ? '자동' : esc(AG[s.who] || s.who)}</span></div>`).join('');
+  $('decisions').innerHTML = (O.decisions || []).slice().reverse().map(x => `<div class="dec"><span>${md(x.d)}</span><span>${esc(x.t)}<div class="dw">${esc(x.why)}</div></span></div>`).join('');
+})();
+(function(){ const T = ['ops', 'products', 'review'], H = {ops: '', products: '#products', review: '#review'};
+  const show = (k) => { document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === k))); T.forEach(t => { $('tab-' + t).hidden = t !== k; }); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { history.replaceState(null, '', H[b.dataset.tab] || location.pathname); show(b.dataset.tab); });
+  show(location.hash === '#products' ? 'products' : location.hash === '#review' ? 'review' : 'ops'); })();
+</script>
+</body>
+</html>
